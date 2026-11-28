@@ -1,7 +1,7 @@
 ﻿using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace MauiQuizChoice.Models;
+namespace Hebrew.Quiz.Models;
 
 public partial class MultiSelectOption : ObservableObject
 {

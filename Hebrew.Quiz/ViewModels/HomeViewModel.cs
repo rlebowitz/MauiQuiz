@@ -1,9 +1,9 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using MauiQuizChoice.Views;
+using Hebrew.Quiz.Views;
 using System.Collections.ObjectModel;
 
-namespace MauiQuizChoice.ViewModels;
+namespace Hebrew.Quiz.ViewModels;
 
 public record QuizModeCard(
     string Title,

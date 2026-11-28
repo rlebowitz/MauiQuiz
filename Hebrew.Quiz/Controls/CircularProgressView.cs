@@ -1,5 +1,5 @@
 ﻿using CommunityToolkit.Maui;
-namespace MauiQuizChoice.Controls;
+namespace Hebrew.Quiz.Controls;
 
 public partial class CircularProgressView : GraphicsView, IDrawable
 {

@@ -1,6 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace MauiQuizChoice.Models;
+namespace Hebrew.Quiz.Models;
 
 public partial class FillInQuestion : ObservableObject
 {

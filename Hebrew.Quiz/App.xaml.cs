@@ -1,6 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-
-namespace MauiQuizChoice
+﻿namespace Hebrew.Quiz
 {
     public partial class App : Application
     {

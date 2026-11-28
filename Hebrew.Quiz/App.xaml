@@ -1,6 +1,6 @@
-﻿<Application xmlns:local="clr-namespace:MauiQuizChoice"
-             x:Class="MauiQuizChoice.App"
-             xmlns:conv="clr-namespace:MauiQuizChoice.Converters"
+﻿<Application xmlns:local="clr-namespace:Hebrew.Quiz"
+             x:Class="Hebrew.Quiz.App"
+             xmlns:conv="clr-namespace:Hebrew.Quiz.Converters"
 >
     <Application.Resources>
         <ResourceDictionary>

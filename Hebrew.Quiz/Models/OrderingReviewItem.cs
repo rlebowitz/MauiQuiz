@@ -1,4 +1,4 @@
-﻿namespace MauiQuizChoice.Models;
+﻿namespace Hebrew.Quiz.Models;
 
 public class OrderingReviewItem
 {

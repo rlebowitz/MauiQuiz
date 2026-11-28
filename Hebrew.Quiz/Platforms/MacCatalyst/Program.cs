@@ -1,7 +1,7 @@
 ﻿using ObjCRuntime;
 using UIKit;
 
-namespace MauiQuizChoice
+namespace Hebrew.Quiz
 {
     public class Program
     {

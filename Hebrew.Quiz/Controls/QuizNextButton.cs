@@ -1,4 +1,4 @@
-﻿namespace MauiQuizChoice.Controls;
+﻿namespace Hebrew.Quiz.Controls;
 
 public class QuizNextButton : Button
 {

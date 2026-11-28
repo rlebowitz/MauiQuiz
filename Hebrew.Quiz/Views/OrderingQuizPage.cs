@@ -1,11 +1,11 @@
 ﻿using CommunityToolkit.Maui.Markup;
-using MauiQuizChoice.Controls;
-using MauiQuizChoice.Models;
-using MauiQuizChoice.ViewModels;
+using Hebrew.Quiz.Controls;
+using Hebrew.Quiz.Models;
+using Hebrew.Quiz.ViewModels;
 using Microsoft.Maui.Controls.Shapes;
 using static CommunityToolkit.Maui.Markup.GridRowsColumns;
 
-namespace MauiQuizChoice.Views;
+namespace Hebrew.Quiz.Views;
 
 public class OrderingQuizPage : ContentPage
 {

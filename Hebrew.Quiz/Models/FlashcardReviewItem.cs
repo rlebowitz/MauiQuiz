@@ -1,6 +1,6 @@
-﻿using MauiQuizChoice.Resources.Strings;
+﻿using Hebrew.Quiz.Resources.Strings;
 
-namespace MauiQuizChoice.Models;
+namespace Hebrew.Quiz.Models;
 
 public class FlashcardReviewItem
 {

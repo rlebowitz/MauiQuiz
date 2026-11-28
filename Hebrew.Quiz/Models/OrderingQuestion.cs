@@ -1,6 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 
-namespace MauiQuizChoice.Models;
+namespace Hebrew.Quiz.Models;
 
 public class OrderingQuestion
 {

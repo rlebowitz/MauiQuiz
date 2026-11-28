@@ -1,7 +1,7 @@
 ﻿using System.Collections;
 using System.Windows.Input;
 
-namespace MauiQuizChoice.ViewModels;
+namespace Hebrew.Quiz.ViewModels;
 
 public interface IQuizViewModel
 {

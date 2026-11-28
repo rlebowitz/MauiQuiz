@@ -1,7 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.Input;
-using MauiQuizChoice.Models;
+using Hebrew.Quiz.Models;
 
-namespace MauiQuizChoice.ViewModels;
+namespace Hebrew.Quiz.ViewModels;
 
 public partial class TrueFalseQuizViewModel : QuizViewModelBase<TrueFalseQuestion, TrueFalseReviewItem>
 {

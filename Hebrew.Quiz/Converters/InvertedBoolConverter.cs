@@ -1,6 +1,6 @@
 ﻿using System.Globalization;
 
-namespace MauiQuizChoice.Converters;
+namespace Hebrew.Quiz.Converters;
 
 public class InvertedBoolConverter : IValueConverter
 {

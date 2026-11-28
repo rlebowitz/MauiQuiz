@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using System.Collections;
 using System.Collections.ObjectModel;
 
-namespace MauiQuizChoice.ViewModels;
+namespace Hebrew.Quiz.ViewModels;
 
 public abstract partial class QuizViewModelBase<TItem, TReview> : ObservableObject
 {

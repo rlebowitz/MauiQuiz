@@ -1,7 +1,8 @@
 ﻿using Android.App;
 using Android.Runtime;
+using Hebrew.Quiz;
 
-namespace MauiQuizChoice.Platforms.Android
+namespace Hebrew.Quiz.Platforms.Android
 {
     [Application]
     public class MainApplication : MauiApplication

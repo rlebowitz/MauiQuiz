@@ -1,8 +1,8 @@
 ﻿using CommunityToolkit.Mvvm.Input;
-using MauiQuizChoice.Models;
+using Hebrew.Quiz.Models;
 using System.Collections.ObjectModel;
 
-namespace MauiQuizChoice.ViewModels;
+namespace Hebrew.Quiz.ViewModels;
 
 public partial class SelectViewModel : QuizViewModelBase<MultipleChoiceQuestion, SummaryItem>
 {

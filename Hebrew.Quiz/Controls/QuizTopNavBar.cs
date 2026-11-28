@@ -3,7 +3,7 @@ using CommunityToolkit.Maui;
 using CommunityToolkit.Maui.Markup;
 using static CommunityToolkit.Maui.Markup.GridRowsColumns;
 
-namespace MauiQuizChoice.Controls;
+namespace Hebrew.Quiz.Controls;
 
 public partial class QuizTopNavBar : Grid
 {

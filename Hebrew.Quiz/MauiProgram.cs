@@ -2,7 +2,7 @@ using CommunityToolkit.Maui;
 using CommunityToolkit.Maui.Markup;
 using Microsoft.Extensions.Logging;
 
-namespace MauiQuizChoice
+namespace Hebrew.Quiz
 {
     public static class MauiProgram
     {

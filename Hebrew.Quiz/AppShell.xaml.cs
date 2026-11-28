@@ -1,7 +1,7 @@
 
 
-using MauiQuizChoice.Views;
-namespace MauiQuizChoice
+using Hebrew.Quiz.Views;
+namespace Hebrew.Quiz
 {
     public partial class AppShell : Shell
     {

@@ -1,6 +1,6 @@
-﻿using MauiQuizChoice.Models;
+﻿using Hebrew.Quiz.Models;
 
-namespace MauiQuizChoice.ViewModels;
+namespace Hebrew.Quiz.ViewModels;
 
 public partial class FillInQuizViewModel : QuizViewModelBase<FillInQuestion, FillInReviewItem>
 {

@@ -5,7 +5,7 @@ using CommunityToolkit.Maui.Markup;
 using Microsoft.Maui.Controls.Shapes;
 using static CommunityToolkit.Maui.Markup.GridRowsColumns;
 
-namespace MauiQuizChoice.Controls;
+namespace Hebrew.Quiz.Controls;
 
 public partial class QuizSummaryView : Grid
 {

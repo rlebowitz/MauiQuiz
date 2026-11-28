@@ -1,8 +1,8 @@
 ﻿<maui:MauiWinUIApplication
-    x:Class="MauiQuizChoice.WinUI.App"
+    x:Class="Hebrew.Quiz.WinUI.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:maui="using:Microsoft.Maui"
-    xmlns:local="using:MauiQuizChoice.WinUI">
+    xmlns:local="using:Hebrew.Quiz.WinUI">
 
 </maui:MauiWinUIApplication>

@@ -1,6 +1,6 @@
 ﻿using Foundation;
 
-namespace MauiQuizChoice
+namespace Hebrew.Quiz
 {
     [Register("AppDelegate")]
     public class AppDelegate : MauiUIApplicationDelegate

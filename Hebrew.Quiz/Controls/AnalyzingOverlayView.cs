@@ -2,7 +2,7 @@
 using CommunityToolkit.Maui.Markup;
 using Microsoft.Maui.Controls.Shapes;
 
-namespace MauiQuizChoice.Controls;
+namespace Hebrew.Quiz.Controls;
 
 public partial class AnalyzingOverlayView : Grid
 {
