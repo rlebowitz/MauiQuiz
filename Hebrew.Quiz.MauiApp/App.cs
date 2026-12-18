@@ -1,4 +1,6 @@
-﻿namespace Hebrew.Quiz
+﻿using Microsoft.Extensions.DependencyInjection;
+
+namespace Hebrew.Quiz.MauiApp
 {
     public partial class App : Application
     {

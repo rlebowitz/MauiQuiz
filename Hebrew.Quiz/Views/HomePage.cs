@@ -8,7 +8,7 @@ using static CommunityToolkit.Maui.Markup.GridRowsColumns;
 
 namespace Hebrew.Quiz.Views;
 
-public class HomePage : ContentPage
+public partial class HomePage : ContentPage
 {
     public HomePage()
     {
@@ -179,7 +179,7 @@ public class HomePage : ContentPage
                                 .Bind(
                                     Label.TextColorProperty,
                                     static (QuizModeCard c) => c.IconTextHex,
-                                    convert: static (string? hex) => string.IsNullOrWhiteSpace(hex) ? Colors.Transparent : Color.FromArgb(hex))
+                                    convert: static hex => string.IsNullOrWhiteSpace(hex) ? Colors.Transparent : Color.FromArgb(hex))
                             }
                             .Column(0)
                             .Size(48)
@@ -187,7 +187,7 @@ public class HomePage : ContentPage
                             .Bind(
                                 BackgroundColorProperty,
                                 static (QuizModeCard c) => c.IconBackgroundHex,
-                                convert: static (string? hex) => string.IsNullOrWhiteSpace(hex) ? Colors.Transparent : Color.FromArgb(hex)),
+                                convert: static hex => string.IsNullOrWhiteSpace(hex) ? Colors.Transparent : Color.FromArgb(hex)),
 
                             // Title, Subtitle & Question Count Pill
                             new VerticalStackLayout
@@ -229,7 +229,7 @@ public class HomePage : ContentPage
                             // Right Launch Chevron (mirrors automatically in RTL)
                             new Label
                             {
-                                Text = isRtlChevron(),
+                                Text = IsRtlChevron(),
                                 TextColor = Color.FromArgb("#4FA8F6"),
                                 FontSize = 26,
                                 FontAttributes = FontAttributes.Bold
@@ -241,6 +241,6 @@ public class HomePage : ContentPage
         };
     }
 
-    private static string isRtlChevron() =>
+    private static string IsRtlChevron() =>
         CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "‹" : "›";
 }

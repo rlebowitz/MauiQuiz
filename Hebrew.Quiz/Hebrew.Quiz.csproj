@@ -2,8 +2,8 @@
 
 	<PropertyGroup>
 		<TargetFrameworks>net11.0-android</TargetFrameworks>
-		<!-- <TargetFrameworks Condition="!$([MSBuild]::IsOSPlatform('linux'))">$(TargetFrameworks);net11.0-ios;net11.0-maccatalyst</TargetFrameworks> -->
 		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net11.0-windows10.0.19041.0</TargetFrameworks>
+		<!-- <TargetFrameworks Condition="!$([MSBuild]::IsOSPlatform('linux'))">$(TargetFrameworks);net11.0-ios;net11.0-maccatalyst</TargetFrameworks> -->
 
 		<!-- Note for MacCatalyst:
 		The default runtime is maccatalyst-x64, except in Release config, in which case the default is maccatalyst-x64;maccatalyst-arm64.
@@ -38,7 +38,6 @@
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">17.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
-		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
 	</PropertyGroup>
 
 	<!-- Opt into Bindable Property Source Generators -->
@@ -65,16 +64,36 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <!--<Compile Remove="App.xaml.cs" />
+	  <Compile Remove="AppShell.xaml.cs" />-->
 	  <Compile Remove="Controls\QuizPageComponents.cs" />
+	  <!--<Compile Remove="Platforms\Windows\App.xaml.cs" />-->
 	</ItemGroup>
 
+	<!--<ItemGroup>
+	  <MauiXaml Remove="App.xaml" />
+	  <MauiXaml Remove="AppShell.xaml" />
+	</ItemGroup>-->
+
+	<!--<ItemGroup>
+	  <ApplicationDefinition Include="Platforms\Windows\App.xaml.cs" />
+	</ItemGroup>-->
+
+	<!-- <ItemGroup>
+	  <MauiXaml Remove="Platforms\Windows\App.xaml" />
+	</ItemGroup> -->
+
 	<ItemGroup>
-		<PackageReference Include="CommunityToolkit.Maui" Version="17.0.0" />
+		<PackageReference Include="CommunityToolkit.Maui" Version="18.0.0" />
 		<PackageReference Include="CommunityToolkit.Maui.Markup" Version="9.0.0" />
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-		<PackageReference Include="Microsoft.Maui.Controls" Version="11.0.10" />
-		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
+		<PackageReference Include="Microsoft.Maui.Controls" Version="11.0.20" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1" />
 	</ItemGroup>
+
+	<!--<ItemGroup>
+	  <Page Include="Platforms\Windows\App.xaml" />
+	</ItemGroup>-->
 
 	<ItemGroup>
 	  <Compile Update="Resources\Strings\AppResources.Designer.cs">

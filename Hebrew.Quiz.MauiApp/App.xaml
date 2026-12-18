@@ -1,7 +1,5 @@
-﻿<Application xmlns:local="clr-namespace:Hebrew.Quiz"
-             x:Class="Hebrew.Quiz.App"
-             xmlns:conv="clr-namespace:Hebrew.Quiz.Converters"
->
+﻿<Application xmlns:local="clr-namespace:Hebrew.Quiz.MauiApp"
+             x:Class="Hebrew.Quiz.MauiApp.App">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -9,9 +7,5 @@
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
-        <ResourceDictionary>
-            <conv:InvertedBoolConverter x:Key="InvertedBoolConverter" />
-        </ResourceDictionary>
-
     </Application.Resources>
 </Application>
