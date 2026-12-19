@@ -3,6 +3,7 @@
   <Project Path="Hebrew.Quiz.Data/Hebrew.Quiz.Data.csproj" />
   <Project Path="Hebrew.Quiz.Services/Hebrew.Quiz.Services.csproj" />
   <Project Path="Hebrew.Quiz.Shared/Hebrew.Quiz.Shared.csproj" />
+  <Project Path="Hebrew.Quiz.Winforms/Hebrew.Quiz.Winforms.csproj" Id="5da234fb-3158-4bf3-971b-8fef9f639275" />
   <Project Path="Hebrew.Quiz/Hebrew.Quiz.csproj">
     <Deploy Solution="Debug|*" />
   </Project>
