@@ -1,5 +1,6 @@
 ﻿using Hebrew.Quiz.Data.Entities;
 using Hebrew.Quiz.Winforms.Services;
+using static Hebrew.Quiz.Winforms.Services.QuizDataService;
 
 namespace Hebrew.Quiz.Winforms;
 
@@ -63,6 +64,18 @@ public sealed partial class MainForm : Form
     private readonly TextBox _ordEn = new() { Width = 320 };
     private readonly TextBox _ordHe = new() { Width = 320, RightToLeft = RightToLeft.Yes };
     private readonly NumericUpDown _ordCorrect = new() { Minimum = 1, Maximum = 999, Value = 1, Width = 80 };
+    private readonly ComboBox _editExercise = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 340, DisplayMember = nameof(ExerciseEntity.EnTitle), ValueMember = nameof(ExerciseEntity.Id) };
+    private readonly DataGridView _editGrid = new() { Height = 180, Dock = DockStyle.Top, ReadOnly = true, AutoGenerateColumns = false };
+    private readonly TextBox _editEn1 = new() { Width = 340 };
+    private readonly TextBox _editHe1 = new() { Width = 340, RightToLeft = RightToLeft.Yes };
+    private readonly TextBox _editEn2 = new() { Width = 340 };
+    private readonly TextBox _editHe2 = new() { Width = 340, RightToLeft = RightToLeft.Yes };
+    private readonly NumericUpDown _editSort = new() { Minimum = 0, Maximum = 9999, Width = 90 };
+    private readonly NumericUpDown _editIntFlag = new() { Minimum = 0, Maximum = 999, Width = 90 };
+    private readonly CheckBox _editBoolFlag = new() { Text = "IsTrue / Flag" };
+    private QuizItemSummary? _editingItem;
+
+  
 
     public MainForm(QuizDataService data)
     {
@@ -82,6 +95,7 @@ public sealed partial class MainForm : Form
         BuildFlashcardTab();
         BuildMatchingTab();
         BuildOrderingTab();
+        BuildEditQuizzesTab();
 
         Controls.Add(_tabs);
         Controls.Add(statusStrip);
@@ -142,6 +156,27 @@ public sealed partial class MainForm : Form
         _exGrid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "HE Title", DataPropertyName = nameof(ExerciseEntity.HeTitle), Width = 220 });
         _exGrid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Type", DataPropertyName = nameof(ExerciseEntity.QuizType), Width = 140 });
         _exGrid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Sort", DataPropertyName = nameof(ExerciseEntity.SortOrder), Width = 70 });
+
+        var deleteBtn = new Button { Text = "Delete Exercise", Width = 135 };
+        deleteBtn.Click += async (_, _) => await RunActionAsync(async () =>
+        {
+            if (_exGrid.CurrentRow?.DataBoundItem is not ExerciseEntity selected)
+                throw new InvalidOperationException("Select an exercise in the grid first.");
+
+            var confirm = MessageBox.Show(
+                this,
+                $"Delete \"{selected.EnTitle}\" and ALL of its quiz items?",
+                "Confirm Delete",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+
+            if (confirm != DialogResult.Yes) return;
+
+            await _data.DeleteExerciseAsync(selected.Id);
+            await RefreshAllAsync();
+        }, "Exercise and its quiz items deleted.");
+
+        panel.Controls.Add(deleteBtn);
 
         tab.Controls.Add(_exGrid);
         tab.Controls.Add(panel);
@@ -288,6 +323,72 @@ public sealed partial class MainForm : Form
         _tabs.TabPages.Add(tab);
     }
 
+    private void BuildEditQuizzesTab()
+    {
+        var tab = new TabPage("Edit Quizzes");
+        var layout = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true, Padding = new Padding(12) };
+
+        var loadBtn = new Button { Text = "Load Items", Width = 110 };
+        loadBtn.Click += async (_, _) => await LoadEditableItemsAsync();
+
+        var topRow = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, Margin = new Padding(0, 0, 0, 8) };
+        topRow.Controls.AddRange([new Label { Text = "Exercise:", Width = 80, TextAlign = ContentAlignment.MiddleLeft }, _editExercise, loadBtn]);
+
+        _editGrid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Sort", DataPropertyName = nameof(QuizItemSummary.SortOrder), Width = 60 });
+        _editGrid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "EN", DataPropertyName = nameof(QuizItemSummary.EnSummary), Width = 320 });
+        _editGrid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "HE", DataPropertyName = nameof(QuizItemSummary.HeSummary), Width = 320 });
+        _editGrid.SelectionChanged += (_, _) =>
+        {
+            if (_editGrid.CurrentRow?.DataBoundItem is QuizItemSummary item)
+            {
+                _editingItem = item;
+                _editEn1.Text = item.EnSummary;
+                _editHe1.Text = item.HeSummary;
+                _editSort.Value = item.SortOrder;
+            }
+        };
+
+        var saveBtn = new Button { Text = "Save Changes", Width = 130 };
+        saveBtn.Click += async (_, _) => await RunActionAsync(async () =>
+        {
+            if (_editingItem is null)
+                throw new InvalidOperationException("Select a quiz item to edit.");
+
+            await _data.UpdateSimpleItemAsync(
+                _editingItem.Id,
+                _editingItem.QuizType,
+                (int)_editSort.Value,
+                _editEn1.Text,
+                _editHe1.Text,
+                _editEn2.Text,
+                _editHe2.Text,
+                _editBoolFlag.Checked,
+                (int)_editIntFlag.Value);
+
+            await LoadEditableItemsAsync();
+        }, "Quiz item updated.");
+
+        layout.Controls.Add(topRow);
+        layout.Controls.Add(_editGrid);
+        AddRow(layout, "EN Primary:", _editEn1);
+        AddRow(layout, "HE Primary:", _editHe1);
+        AddRow(layout, "EN Secondary / CSV:", _editEn2);
+        AddRow(layout, "HE Secondary / CSV:", _editHe2);
+        AddRow(layout, "Sort Order:", _editSort);
+        AddRow(layout, "Int / CorrectOrder:", _editIntFlag);
+        layout.Controls.Add(_editBoolFlag);
+        layout.Controls.Add(saveBtn);
+
+        tab.Controls.Add(layout);
+        _tabs.TabPages.Add(tab);
+    }
+
+    private async Task LoadEditableItemsAsync()
+    {
+        if (_editExercise.SelectedItem is not ExerciseEntity ex) return;
+        _editGrid.DataSource = await _data.GetItemsForExerciseAsync(ex.Id, ex.QuizType);
+    }
+
     private (TabPage Tab, FlowLayoutPanel Layout) CreateQuizTab(QuizType type, string title)
     {
         var tab = new TabPage(title);
@@ -356,6 +457,8 @@ public sealed partial class MainForm : Form
             var filtered = allExercises.Where(e => e.QuizType == type).ToList();
             combo.DataSource = filtered;
         }
+
+        _editExercise.DataSource = allExercises.ToList();
     }
 
     private async Task RunActionAsync(Func<Task> action, string successMessage)
