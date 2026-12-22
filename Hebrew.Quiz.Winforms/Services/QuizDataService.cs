@@ -257,7 +257,9 @@ public sealed class QuizDataService(IDbContextFactory<QuizDbContext> dbFactory)
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         await using var tx = await db.Database.BeginTransactionAsync(ct);
 
-        var exercise = await db.Exercises.FindAsync([exerciseId], ct) ?? throw new InvalidOperationException("Exercise not found.");
+        var exercise = await db.Exercises.FindAsync([exerciseId], ct);
+        if (exercise is null)
+            throw new InvalidOperationException("Exercise not found.");
 
         // Remove child options first (in case FK cascade is not enabled in SQLite)
         var mcqIds = await db.MultipleChoiceQuestions
