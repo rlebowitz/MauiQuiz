@@ -238,4 +238,214 @@ public sealed class QuizDataService(IDbContextFactory<QuizDbContext> dbFactory)
         if (!exists)
             throw new InvalidOperationException($"Selected exercise is missing or not of type {expectedType}.");
     }
+
+    public sealed record QuizItemSummary(
+    Guid Id,
+    Guid ExerciseId,
+    QuizType QuizType,
+    int SortOrder,
+    string EnSummary,
+    string HeSummary
+);
+
+    public async Task DeleteExerciseAsync(Guid exerciseId, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+
+        var exercise = await db.Exercises.FindAsync([exerciseId], ct);
+        if (exercise is null)
+            throw new InvalidOperationException("Exercise not found.");
+
+        // Remove child options first (in case FK cascade is not enabled in SQLite)
+        var mcqIds = await db.MultipleChoiceQuestions
+            .Where(q => q.ExerciseId == exerciseId)
+            .Select(q => q.Id)
+            .ToListAsync(ct);
+        if (mcqIds.Count > 0)
+            await db.MultipleChoiceOptions.Where(o => mcqIds.Contains(o.Id)).ExecuteDeleteAsync(ct);
+
+        var msIds = await db.MultiSelectQuestions
+            .Where(q => q.ExerciseId == exerciseId)
+            .Select(q => q.Id)
+            .ToListAsync(ct);
+        if (msIds.Count > 0)
+            await db.MultiSelectOptions.Where(o => msIds.Contains(o.Id)).ExecuteDeleteAsync(ct);
+
+        await db.MultipleChoiceQuestions.Where(q => q.ExerciseId == exerciseId).ExecuteDeleteAsync(ct);
+        await db.MultiSelectQuestions.Where(q => q.ExerciseId == exerciseId).ExecuteDeleteAsync(ct);
+        await db.TrueFalseQuestions.Where(q => q.ExerciseId == exerciseId).ExecuteDeleteAsync(ct);
+        await db.FillInQuestions.Where(q => q.ExerciseId == exerciseId).ExecuteDeleteAsync(ct);
+        await db.Flashcards.Where(q => q.ExerciseId == exerciseId).ExecuteDeleteAsync(ct);
+        await db.MatchPairs.Where(q => q.ExerciseId == exerciseId).ExecuteDeleteAsync(ct);
+        await db.OrderingItems.Where(q => q.ExerciseId == exerciseId).ExecuteDeleteAsync(ct);
+
+        db.Exercises.Remove(exercise);
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+    }
+
+    public async Task<List<QuizItemSummary>> GetItemsForExerciseAsync(Guid exerciseId, QuizType type, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+
+        return type switch
+        {
+            QuizType.MultipleChoice => (await db.MultipleChoiceQuestions.AsNoTracking()
+                .Where(q => q.ExerciseId == exerciseId).OrderBy(q => q.SortOrder)
+                .Select(q => new QuizItemSummary(q.Id, q.ExerciseId, type, q.SortOrder, q.EnPrompt, q.HePrompt))
+                .ToListAsync(ct)),
+
+            QuizType.MultiSelect => (await db.MultiSelectQuestions.AsNoTracking()
+                .Where(q => q.ExerciseId == exerciseId).OrderBy(q => q.SortOrder)
+                .Select(q => new QuizItemSummary(q.Id, q.ExerciseId, type, q.SortOrder, q.EnPrompt, q.HePrompt))
+                .ToListAsync(ct)),
+
+            QuizType.TrueFalse => (await db.TrueFalseQuestions.AsNoTracking()
+                .Where(q => q.ExerciseId == exerciseId).OrderBy(q => q.SortOrder)
+                .Select(q => new QuizItemSummary(q.Id, q.ExerciseId, type, q.SortOrder, q.EnStatement, q.HeStatement))
+                .ToListAsync(ct)),
+
+            QuizType.FillIn => (await db.FillInQuestions.AsNoTracking()
+                .Where(q => q.ExerciseId == exerciseId).OrderBy(q => q.SortOrder)
+                .Select(q => new QuizItemSummary(q.Id, q.ExerciseId, type, q.SortOrder, q.EnPrompt, q.HePrompt))
+                .ToListAsync(ct)),
+
+            QuizType.Flashcard => (await db.Flashcards.AsNoTracking()
+                .Where(q => q.ExerciseId == exerciseId).OrderBy(q => q.SortOrder)
+                .Select(q => new QuizItemSummary(q.Id, q.ExerciseId, type, q.SortOrder, q.EnFront, q.HeFront))
+                .ToListAsync(ct)),
+
+            QuizType.Matching => (await db.MatchPairs.AsNoTracking()
+                .Where(q => q.ExerciseId == exerciseId).OrderBy(q => q.SortOrder)
+                .Select(q => new QuizItemSummary(q.Id, q.ExerciseId, type, q.SortOrder, q.EnLeft, q.HeLeft))
+                .ToListAsync(ct)),
+
+            QuizType.Ordering => (await db.OrderingItems.AsNoTracking()
+                .Where(q => q.ExerciseId == exerciseId).OrderBy(q => q.SortOrder)
+                .Select(q => new QuizItemSummary(q.Id, q.ExerciseId, type, q.SortOrder, q.EnText, q.HeText))
+                .ToListAsync(ct)),
+
+            _ => []
+        };
+    }
+
+    public async Task UpdateSimpleItemAsync(
+        Guid id,
+        QuizType type,
+        int sortOrder,
+        string enPrimary,
+        string hePrimary,
+        string? enSecondary = null,
+        string? heSecondary = null,
+        bool? boolFlag = null,
+        int? intFlag = null,
+        CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+
+        switch (type)
+        {
+            case QuizType.TrueFalse:
+                var tf = await db.TrueFalseQuestions.FindAsync([id], ct) ?? throw new InvalidOperationException("Item not found.");
+                tf.EnStatement = enPrimary.Trim();
+                tf.HeStatement = hePrimary.Trim();
+                tf.IsTrue = boolFlag ?? tf.IsTrue;
+                tf.SortOrder = sortOrder;
+                break;
+
+            case QuizType.FillIn:
+                var fi = await db.FillInQuestions.FindAsync([id], ct) ?? throw new InvalidOperationException("Item not found.");
+                fi.EnPrompt = enPrimary.Trim();
+                fi.HePrompt = hePrimary.Trim();
+                fi.AcceptedEn = SplitCsv(enSecondary);
+                fi.AcceptedHe = SplitCsv(heSecondary);
+                fi.SortOrder = sortOrder;
+                break;
+
+            case QuizType.Flashcard:
+                var fc = await db.Flashcards.FindAsync([id], ct) ?? throw new InvalidOperationException("Item not found.");
+                fc.EnFront = enPrimary.Trim();
+                fc.HeFront = hePrimary.Trim();
+                fc.EnBack = (enSecondary ?? string.Empty).Trim();
+                fc.HeBack = (heSecondary ?? string.Empty).Trim();
+                fc.SortOrder = sortOrder;
+                break;
+
+            case QuizType.Matching:
+                var mp = await db.MatchPairs.FindAsync([id], ct) ?? throw new InvalidOperationException("Item not found.");
+                mp.EnLeft = enPrimary.Trim();
+                mp.HeLeft = hePrimary.Trim();
+                mp.EnRight = (enSecondary ?? string.Empty).Trim();
+                mp.HeRight = (heSecondary ?? string.Empty).Trim();
+                mp.SortOrder = sortOrder;
+                break;
+
+            case QuizType.Ordering:
+                var ord = await db.OrderingItems.FindAsync([id], ct) ?? throw new InvalidOperationException("Item not found.");
+                ord.EnText = enPrimary.Trim();
+                ord.HeText = hePrimary.Trim();
+                ord.CorrectOrder = intFlag ?? ord.CorrectOrder;
+                ord.SortOrder = sortOrder;
+                break;
+
+            default:
+                throw new NotSupportedException($"Use UpdateMcqAsync / UpdateMultiSelectAsync for {type}.");
+        }
+
+        await db.SaveChangesAsync(ct);
+    }
+
+    public async Task UpdateMcqAsync(
+        Guid id, string enPrompt, string hePrompt, int correctIndex, int sortOrder,
+        IReadOnlyList<(int Index, string En, string He)> options, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        var q = await db.MultipleChoiceQuestions.Include(x => x.Options).FirstOrDefaultAsync(x => x.Id == id, ct)
+            ?? throw new InvalidOperationException("MCQ not found.");
+
+        q.EnPrompt = enPrompt.Trim();
+        q.HePrompt = hePrompt.Trim();
+        q.CorrectIndex = correctIndex;
+        q.SortOrder = sortOrder;
+
+        db.MultipleChoiceOptions.RemoveRange(q.Options);
+        q.Options = options.Select(o => new MultipleChoiceOptionEntity
+        {
+            OptionIndex = o.Index,
+            EnText = o.En.Trim(),
+            HeText = o.He.Trim()
+        }).ToList();
+
+        await db.SaveChangesAsync(ct);
+    }
+
+    public async Task UpdateMultiSelectAsync(
+        Guid id, string enPrompt, string hePrompt, int sortOrder,
+        IReadOnlyList<(int Index, string En, string He, bool IsCorrect)> options, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        var q = await db.MultiSelectQuestions.Include(x => x.Options).FirstOrDefaultAsync(x => x.Id == id, ct)
+            ?? throw new InvalidOperationException("Multi-select question not found.");
+
+        q.EnPrompt = enPrompt.Trim();
+        q.HePrompt = hePrompt.Trim();
+        q.SortOrder = sortOrder;
+
+        db.MultiSelectOptions.RemoveRange(q.Options);
+        q.Options = options.Select(o => new MultiSelectOptionEntity
+        {
+            OptionIndex = o.Index,
+            EnText = o.En.Trim(),
+            HeText = o.He.Trim(),
+            IsCorrect = o.IsCorrect
+        }).ToList();
+
+        await db.SaveChangesAsync(ct);
+    }
+
+    private static List<string> SplitCsv(string? input) =>
+        string.IsNullOrWhiteSpace(input)
+            ? []
+            : input.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
 }
