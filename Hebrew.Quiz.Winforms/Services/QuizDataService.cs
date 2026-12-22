@@ -49,10 +49,14 @@ public sealed class QuizDataService(IDbContextFactory<QuizDbContext> dbFactory)
         QuizType quizType,
         int sortOrder,
         Guid? categoryId,
+        string lessonId,
+        bool isHebrew = true,
         CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(enTitle) || string.IsNullOrWhiteSpace(heTitle))
-            throw new InvalidOperationException("Both English and Hebrew titles are required.");
+        //if (string.IsNullOrWhiteSpace(enTitle) || string.IsNullOrWhiteSpace(heTitle))
+        //    throw new InvalidOperationException("Both English and Hebrew titles are required.");
+        if (string.IsNullOrWhiteSpace(enTitle) && string.IsNullOrWhiteSpace(heTitle))
+            throw new InvalidOperationException("Either an English or Hebrew title is required.");
 
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         var categories = new List<CategoryEntity>();

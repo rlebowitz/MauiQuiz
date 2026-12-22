@@ -8,6 +8,8 @@ public class ExerciseEntity
     public QuizType QuizType { get; set; }
     public int SortOrder { get; set; }
     public bool IsActive { get; set; } = true;
+    public bool IsHebrew { get; set; } = true;
+    public string LessonId { get; set; } = string.Empty;
 
     public List<CategoryEntity> Categories { get; set; } = [];
 
