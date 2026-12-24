@@ -73,7 +73,9 @@ public sealed class QuizDataService(IDbContextFactory<QuizDbContext> dbFactory)
             QuizType = quizType,
             SortOrder = sortOrder,
             IsActive = true,
-            Categories = categories
+            Categories = categories,
+            LessonId = lessonId.Trim(),
+            IsHebrew = isHebrew
         };
         db.Exercises.Add(entity);
         await db.SaveChangesAsync(ct);
